@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Servis Motor Pintar</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background: #f4f4f4;
+    }
+    .container {
+        width: 400px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+    h2 {
+        text-align: center;
+    }
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+    input {
+        width: 100%;
+        padding: 7px;
+        margin-bottom: 10px;
+    }
+    .servis-item {
+        margin: 5px 0;
+    }
+    button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 15px;
+        background: green;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    button:hover {
+        opacity: 0.9;
+    }
+    pre {
+        background: #eee;
+        padding: 10px;
+        white-space: pre-wrap;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Aplikasi Servis Motor Pintar</h2>
+
+    <label>Nama Pelanggan</label>
+    <input id="nama">
+
+    <label>Jenis Motor</label>
+    <input id="motor">
+
+    <label>No. HP</label>
+    <input id="hp">
+
+    <label>Pilih Servis:</label>
+
+    <div id="servis-list"></div>
+
+    <button onclick="prosesServis()">Proses & Cetak Nota</button>
+
+    <h3>Ringkasan Nota:</h3>
+    <pre id="output"></pre>
+</div>
+
+<script>
+// === DATA SERVIS ===
+const servisList = {
+    "Ganti Oli": 70000,
+    "Tune Up": 50000,
+    "Ganti Kampas Rem": 30000,
+    "Ganti Busi": 25000,
+    "Cuci Motor": 15000
+};
+
+// === TAMPILKAN CHECKLIST ===
+const container = document.getElementById("servis-list");
+for (let servis in servisList) {
+    container.innerHTML += `
+        <div class="servis-item">
+            <input type="checkbox" value="${servis}" id="${servis}">
+            ${servis} - Rp${servisList[servis].toLocaleString()}
+        </div>
+    `;
+}
+
+// === PROSES SERVIS ===
+function prosesServis() {
+    const nama = document.getElementById("nama").value;
+    const motor = document.getElementById("motor").value;
+    const hp = document.getElementById("hp").value;
+
+    const waktu = new Date().toLocaleString("id-ID");
+
+    let servisDipilih = [];
+    let total = 0;
+
+    for (let servis in servisList) {
+        if (document.getElementById(servis).checked) {
+            servisDipilih.push(servis);
+            total += servisList[servis];
+        }
+    }
+
+    if (!nama || !motor || !hp || servisDipilih.length === 0) {
+        alert("Mohon lengkapi semua data dan pilih servis.");
+        return;
+    }
+
+    let nota = `
+=== NOTA SERVIS MOTOR ===
+
+Nama      : ${nama}
+Motor     : ${motor}
+No. HP    : ${hp}
+Servis    : ${servisDipilih.join(", ")}
+Total     : Rp${total.toLocaleString()}
+Waktu     : ${waktu}
+
+Terima kasih telah menggunakan layanan kami.
+`;
+
+    document.getElementById("output").textContent = nota;
+
+    // SIMPAN RIWAYAT DI LOCALSTORAGE
+    let riwayat = localStorage.getItem("riwayatServis") || "";
+    riwayat += nota + "\n-------------------------\n";
+    localStorage.setItem("riwayatServis", riwayat);
+
+    // DOWNLOAD NOTA
+    downloadNota(nota);
+}
+
+// === DOWNLOAD FILE TXT ===
+function downloadNota(teks) {
+    const blob = new Blob([teks], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nota_servis.txt";
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
